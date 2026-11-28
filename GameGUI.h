@@ -20,9 +20,11 @@ public:
     ScreenState currentState;
     std::string playerName;
     Game game;
+    Font gameFont;
 
     GameGUI();
     void run();
+    void drawCustomText(const char* text, int posX, int posY, int fontSize, Color color);
     
     void drawNameEntry();
     void drawMainMenu();

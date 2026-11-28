@@ -3,13 +3,12 @@
 Game::Game() {
     matches = 0;
     flipsUsed = 0;
+    lastScore = 0;
     gameOver = false;
     gameWon = false;
     selectedR1 = -1; selectedC1 = -1;
     selectedR2 = -1; selectedC2 = -1;
     flippedCount = 0;
-    hideTimer = 0.0f;
-    waitingToHide = false;
 }
 
 void Game::startLevel(int level) {
@@ -19,23 +18,31 @@ void Game::startLevel(int level) {
 
 void Game::resetLevel() {
     board.initializeBoard();
+    moveStack.clear();
+    actionQueue.clear();
     matches = 0;
     flipsUsed = 0;
+    lastScore = 0;
     gameOver = false;
     gameWon = false;
     selectedR1 = -1; selectedC1 = -1;
     selectedR2 = -1; selectedC2 = -1;
     flippedCount = 0;
-    hideTimer = 0.0f;
-    waitingToHide = false;
+}
+
+int Game::calculateScore() {
+    int remainingFlips = levelManager.getMaxFlips() - flipsUsed;
+    if (remainingFlips < 0) remainingFlips = 0;
+    return (matches * 100) + (remainingFlips * 10);
 }
 
 void Game::selectCard(int r, int c) {
-    if (gameOver || waitingToHide) return;
+    if (gameOver || !actionQueue.isEmpty()) return;
     if (board.cards[r][c].isFlipped || board.cards[r][c].isMatched) return;
 
     board.cards[r][c].isFlipped = true;
     flipsUsed++;
+    moveStack.push(r, c, board.cards[r][c].value);
 
     if (flippedCount == 0) {
         selectedR1 = r;
@@ -55,32 +62,39 @@ void Game::selectCard(int r, int c) {
             if (board.isBoardComplete()) {
                 gameOver = true;
                 gameWon = true;
+                lastScore = calculateScore();
+                history.addRecord(lastScore, flipsUsed, levelManager.currentLevel);
                 levelManager.unlockNextLevel();
             }
         } else {
-            waitingToHide = true;
-            hideTimer = 0.8f;
+            actionQueue.enqueue(selectedR1, selectedC1, selectedR2, selectedC2, 0.8f);
         }
     }
 
-    if (!gameWon && flipsUsed >= levelManager.getMaxFlips() && flippedCount == 0) {
+    if (!gameOver && !gameWon && flipsUsed >= levelManager.getMaxFlips() && flippedCount == 0) {
         gameOver = true;
+        lastScore = calculateScore();
+        history.addRecord(lastScore, flipsUsed, levelManager.currentLevel);
     }
 }
 
 void Game::update() {
-    if (waitingToHide) {
-        hideTimer -= 0.016f;
-        if (hideTimer <= 0.0f) {
-            board.cards[selectedR1][selectedC1].isFlipped = false;
-            board.cards[selectedR2][selectedC2].isFlipped = false;
+    if (!actionQueue.isEmpty()) {
+        PendingAction* currentAction = actionQueue.front();
+        currentAction->timer -= 0.016f;
+
+        if (currentAction->timer <= 0.0f) {
+            PendingAction done = actionQueue.dequeue();
+            board.cards[done.r1][done.c1].isFlipped = false;
+            board.cards[done.r2][done.c2].isFlipped = false;
             flippedCount = 0;
             selectedR1 = -1; selectedC1 = -1;
             selectedR2 = -1; selectedC2 = -1;
-            waitingToHide = false;
 
-            if (flipsUsed >= levelManager.getMaxFlips() && !board.isBoardComplete()) {
+            if (!gameOver && flipsUsed >= levelManager.getMaxFlips() && !board.isBoardComplete()) {
                 gameOver = true;
+                lastScore = calculateScore();
+                history.addRecord(lastScore, flipsUsed, levelManager.currentLevel);
             }
         }
     }

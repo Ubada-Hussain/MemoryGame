@@ -1,0 +1,6 @@
+{
+    "code-runner.executorMap": {
+        "cpp": "cd $dir && g++ *.cpp -o memory_game.exe -IC:/raylib/raylib-6.2_win64_mingw-w64/include -LC:/raylib/raylib-6.2_win64_mingw-w64/lib -lraylib -lopengl32 -lgdi32 -lwinmm -mconsole -lmingw32 && .\\memory_game.exe"
+    },
+    "code-runner.runInTerminal": true
+}

@@ -8,9 +8,16 @@ GameGUI::GameGUI() {
     playerName = "";
 }
 
+void GameGUI::drawCustomText(const char* text, int posX, int posY, int fontSize, Color color) {
+    DrawTextEx(gameFont, text, { (float)posX, (float)posY }, (float)fontSize, 1.5f, color);
+}
+
 void GameGUI::run() {
     InitWindow(screenWidth, screenHeight, "Memory Card Matching Game");
     SetTargetFPS(60);
+
+    gameFont = LoadFontEx("C:/Windows/Fonts/times.ttf", 48, 0, 0);
+    SetTextureFilter(gameFont.texture, TEXTURE_FILTER_BILINEAR);
 
     while (!WindowShouldClose()) {
         game.update();
@@ -45,11 +52,12 @@ void GameGUI::run() {
         EndDrawing();
     }
 
+    UnloadFont(gameFont);
     CloseWindow();
 }
 
 void GameGUI::drawNameEntry() {
-    DrawText("ENTER YOUR NAME", 280, 150, 24, DARKBLUE);
+    drawCustomText("ENTER YOUR NAME", 275, 150, 28, DARKBLUE);
 
     Rectangle textBox = { 250, 220, 300, 40 };
     DrawRectangleRec(textBox, LIGHTGRAY);
@@ -67,11 +75,11 @@ void GameGUI::drawNameEntry() {
         playerName.pop_back();
     }
 
-    DrawText(playerName.c_str(), (int)textBox.x + 10, (int)textBox.y + 10, 20, BLACK);
+    drawCustomText(playerName.c_str(), (int)textBox.x + 10, (int)textBox.y + 8, 24, BLACK);
 
     Rectangle btnContinue = { 320, 300, 160, 40 };
     DrawRectangleRec(btnContinue, DARKBLUE);
-    DrawText("CONTINUE", 345, 310, 20, WHITE);
+    drawCustomText("CONTINUE", 342, 309, 22, WHITE);
 
     Vector2 mouse = GetMousePosition();
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
@@ -82,9 +90,9 @@ void GameGUI::drawNameEntry() {
 }
 
 void GameGUI::drawMainMenu() {
-    DrawText("MEMORY CARD MATCHING GAME", 180, 80, 26, DARKBLUE);
+    drawCustomText("MEMORY CARD MATCHING GAME", 165, 80, 30, DARKBLUE);
     std::string welcomeStr = "Welcome, " + playerName + "!";
-    DrawText(welcomeStr.c_str(), 300, 130, 20, DARKGRAY);
+    drawCustomText(welcomeStr.c_str(), 305, 130, 24, DARKGRAY);
 
     Rectangle btnStart = { 300, 180, 200, 45 };
     Rectangle btnLeaderboard = { 300, 245, 200, 45 };
@@ -93,19 +101,19 @@ void GameGUI::drawMainMenu() {
     Rectangle btnExit = { 300, 440, 200, 45 };
 
     DrawRectangleRec(btnStart, BLUE);
-    DrawText("START GAME", 335, 192, 20, WHITE);
+    drawCustomText("START GAME", 332, 191, 22, WHITE);
 
     DrawRectangleRec(btnLeaderboard, BLUE);
-    DrawText("LEADERBOARD", 330, 257, 20, WHITE);
+    drawCustomText("LEADERBOARD", 322, 256, 22, WHITE);
 
     DrawRectangleRec(btnHowToPlay, BLUE);
-    DrawText("HOW TO PLAY", 335, 322, 20, WHITE);
+    drawCustomText("HOW TO PLAY", 325, 321, 22, WHITE);
 
     DrawRectangleRec(btnChangeName, BLUE);
-    DrawText("CHANGE NAME", 330, 387, 20, WHITE);
+    drawCustomText("CHANGE NAME", 320, 386, 22, WHITE);
 
     DrawRectangleRec(btnExit, DARKGRAY);
-    DrawText("EXIT", 375, 452, 20, WHITE);
+    drawCustomText("EXIT", 372, 451, 22, WHITE);
 
     Vector2 mouse = GetMousePosition();
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
@@ -124,7 +132,7 @@ void GameGUI::drawMainMenu() {
 }
 
 void GameGUI::drawLevelSelect() {
-    DrawText("SELECT DIFFICULTY", 270, 80, 26, DARKBLUE);
+    drawCustomText("SELECT DIFFICULTY", 255, 80, 30, DARKBLUE);
 
     Rectangle btnEasy = { 300, 180, 200, 50 };
     Rectangle btnMedium = { 300, 260, 200, 50 };
@@ -132,26 +140,26 @@ void GameGUI::drawLevelSelect() {
     Rectangle btnBack = { 300, 440, 200, 40 };
 
     DrawRectangleRec(btnEasy, GREEN);
-    DrawText("EASY (30 Flips)", 325, 195, 18, WHITE);
+    drawCustomText("EASY (30 Flips)", 328, 194, 21, WHITE);
 
     if (game.levelManager.canPlayLevel(2)) {
         DrawRectangleRec(btnMedium, ORANGE);
-        DrawText("MEDIUM (24 Flips)", 315, 275, 18, WHITE);
+        drawCustomText("MEDIUM (24 Flips)", 315, 274, 21, WHITE);
     } else {
         DrawRectangleRec(btnMedium, LIGHTGRAY);
-        DrawText("MEDIUM (LOCKED)", 315, 275, 18, DARKGRAY);
+        drawCustomText("MEDIUM (LOCKED)", 312, 274, 20, DARKGRAY);
     }
 
     if (game.levelManager.canPlayLevel(3)) {
         DrawRectangleRec(btnHard, RED);
-        DrawText("HARD (20 Flips)", 325, 355, 18, WHITE);
+        drawCustomText("HARD (20 Flips)", 328, 354, 21, WHITE);
     } else {
         DrawRectangleRec(btnHard, LIGHTGRAY);
-        DrawText("HARD (LOCKED)", 325, 355, 18, DARKGRAY);
+        drawCustomText("HARD (LOCKED)", 325, 354, 20, DARKGRAY);
     }
 
     DrawRectangleRec(btnBack, DARKGRAY);
-    DrawText("BACK TO MENU", 330, 450, 18, WHITE);
+    drawCustomText("BACK TO MENU", 322, 449, 20, WHITE);
 
     Vector2 mouse = GetMousePosition();
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
@@ -175,15 +183,19 @@ void GameGUI::drawGameplay() {
     std::string matchStr = "Matches: " + std::to_string(game.matches) + " / 8";
     std::string flipsStr = "Flips Left: " + std::to_string(game.levelManager.getMaxFlips() - game.flipsUsed);
 
-    DrawText(levelStr.c_str(), 50, 20, 20, DARKBLUE);
-    DrawText(matchStr.c_str(), 250, 20, 20, DARKBLUE);
-    DrawText(flipsStr.c_str(), 500, 20, 20, RED);
+    drawCustomText(levelStr.c_str(), 40, 20, 24, DARKBLUE);
+    drawCustomText(matchStr.c_str(), 200, 20, 24, DARKBLUE);
+    drawCustomText(flipsStr.c_str(), 410, 20, 24, RED);
 
-    Rectangle btnRestart = { 650, 10, 120, 30 };
+    Rectangle btnRestart = { 615, 12, 85, 32 };
     DrawRectangleRec(btnRestart, ORANGE);
-    DrawText("RESTART", 665, 17, 16, WHITE);
+    drawCustomText("RESTART", 622, 19, 17, WHITE);
 
-    int startX = 200;
+    Rectangle btnMenu = { 710, 12, 70, 32 };
+    DrawRectangleRec(btnMenu, DARKGRAY);
+    drawCustomText("MENU", 721, 19, 17, WHITE);
+
+    int startX = 180;
     int startY = 80;
     int cardSize = 100;
     int gap = 15;
@@ -196,11 +208,11 @@ void GameGUI::drawGameplay() {
 
             if (game.board.cards[r][c].isMatched) {
                 DrawRectangleRec(cardRect, GREEN);
-                DrawText(std::to_string(game.board.cards[r][c].value).c_str(), (int)cardRect.x + 40, (int)cardRect.y + 30, 40, WHITE);
+                drawCustomText(std::to_string(game.board.cards[r][c].value).c_str(), (int)cardRect.x + 38, (int)cardRect.y + 26, 48, WHITE);
             } else if (game.board.cards[r][c].isFlipped) {
                 DrawRectangleRec(cardRect, RAYWHITE);
                 DrawRectangleLines((int)cardRect.x, (int)cardRect.y, (int)cardRect.width, (int)cardRect.height, BLUE);
-                DrawText(std::to_string(game.board.cards[r][c].value).c_str(), (int)cardRect.x + 40, (int)cardRect.y + 30, 40, BLUE);
+                drawCustomText(std::to_string(game.board.cards[r][c].value).c_str(), (int)cardRect.x + 38, (int)cardRect.y + 26, 48, BLUE);
             } else {
                 DrawRectangleRec(cardRect, BLUE);
                 DrawRectangleLines((int)cardRect.x, (int)cardRect.y, (int)cardRect.width, (int)cardRect.height, DARKBLUE);
@@ -212,8 +224,20 @@ void GameGUI::drawGameplay() {
         }
     }
 
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mouse, btnRestart)) {
-        game.resetLevel();
+    if (!game.moveStack.isEmpty()) {
+        MoveNode lastMove = game.moveStack.peek();
+        std::string stackStr = "Last Move (Stack Top): Row " + std::to_string(lastMove.row + 1) + ", Col " + std::to_string(lastMove.col + 1) + " [Val: " + std::to_string(lastMove.value) + "]";
+        drawCustomText(stackStr.c_str(), 180, 555, 20, DARKGRAY);
+    } else {
+        drawCustomText("Last Move (Stack Top): None", 180, 555, 20, GRAY);
+    }
+
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        if (CheckCollisionPointRec(mouse, btnRestart)) {
+            game.resetLevel();
+        } else if (CheckCollisionPointRec(mouse, btnMenu)) {
+            currentState = SCREEN_MAIN_MENU;
+        }
     }
 
     if (game.gameOver) {
@@ -223,30 +247,32 @@ void GameGUI::drawGameplay() {
 
 void GameGUI::drawResult() {
     if (game.gameWon) {
-        DrawText("LEVEL COMPLETE!", 270, 150, 30, GREEN);
+        drawCustomText("LEVEL COMPLETE!", 265, 120, 34, GREEN);
     } else {
-        DrawText("LEVEL FAILED!", 300, 150, 30, RED);
+        drawCustomText("LEVEL FAILED!", 290, 120, 34, RED);
     }
 
     std::string matchStr = "Matches Found: " + std::to_string(game.matches) + " / 8";
     std::string flipsStr = "Flips Used: " + std::to_string(game.flipsUsed);
+    std::string scoreStr = "Score Earned: " + std::to_string(game.lastScore);
 
-    DrawText(matchStr.c_str(), 310, 220, 20, DARKGRAY);
-    DrawText(flipsStr.c_str(), 330, 260, 20, DARKGRAY);
+    drawCustomText(matchStr.c_str(), 300, 190, 24, DARKGRAY);
+    drawCustomText(flipsStr.c_str(), 320, 225, 24, DARKGRAY);
+    drawCustomText(scoreStr.c_str(), 305, 260, 26, DARKBLUE);
 
     Rectangle btnRetry = { 220, 340, 160, 45 };
     Rectangle btnMenu = { 420, 340, 160, 45 };
     Rectangle btnNext = { 320, 410, 160, 45 };
 
     DrawRectangleRec(btnRetry, ORANGE);
-    DrawText("RETRY", 270, 352, 20, WHITE);
+    drawCustomText("RETRY", 268, 351, 22, WHITE);
 
     DrawRectangleRec(btnMenu, BLUE);
-    DrawText("MAIN MENU", 445, 352, 20, WHITE);
+    drawCustomText("MAIN MENU", 436, 351, 22, WHITE);
 
     if (game.gameWon && game.levelManager.currentLevel < 3) {
         DrawRectangleRec(btnNext, GREEN);
-        DrawText("NEXT LEVEL", 340, 422, 20, WHITE);
+        drawCustomText("NEXT LEVEL", 334, 421, 22, WHITE);
     }
 
     Vector2 mouse = GetMousePosition();
@@ -264,13 +290,32 @@ void GameGUI::drawResult() {
 }
 
 void GameGUI::drawLeaderboard() {
-    DrawText("LEADERBOARD", 310, 100, 28, DARKBLUE);
-    DrawText("No saved records yet.", 290, 220, 20, GRAY);
-    DrawText("(File handling will be added in Phase 3)", 200, 260, 18, LIGHTGRAY);
+    drawCustomText("LEADERBOARD (LINKED LIST RECORDS)", 165, 60, 26, DARKBLUE);
 
-    Rectangle btnBack = { 320, 400, 160, 40 };
+    std::string bestStr = "Best Score: " + std::to_string(game.history.getBestScore());
+    drawCustomText(bestStr.c_str(), 325, 105, 24, GREEN);
+
+    if (game.history.head == nullptr) {
+        drawCustomText("No games played yet in this session.", 230, 220, 22, GRAY);
+    } else {
+        int yPos = 160;
+        int count = 1;
+        RecordNode* current = game.history.head;
+        while (current != nullptr && count <= 6) {
+            std::string rowStr = "#" + std::to_string(count) + " | Player: " + playerName +
+                                 " | Level: " + std::to_string(current->level) +
+                                 " | Flips: " + std::to_string(current->flips) +
+                                 " | Score: " + std::to_string(current->score);
+            drawCustomText(rowStr.c_str(), 120, yPos, 21, BLACK);
+            yPos += 35;
+            count++;
+            current = current->next;
+        }
+    }
+
+    Rectangle btnBack = { 320, 450, 160, 40 };
     DrawRectangleRec(btnBack, DARKGRAY);
-    DrawText("BACK", 375, 410, 20, WHITE);
+    drawCustomText("BACK", 372, 459, 22, WHITE);
 
     Vector2 mouse = GetMousePosition();
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mouse, btnBack)) {
@@ -279,17 +324,17 @@ void GameGUI::drawLeaderboard() {
 }
 
 void GameGUI::drawHowToPlay() {
-    DrawText("HOW TO PLAY", 320, 80, 28, DARKBLUE);
+    drawCustomText("HOW TO PLAY", 305, 80, 30, DARKBLUE);
 
-    DrawText("1. Click two face-down cards to reveal them.", 180, 160, 18, BLACK);
-    DrawText("2. If the numbers match, they remain revealed.", 180, 200, 18, BLACK);
-    DrawText("3. If they don't match, they flip back down.", 180, 240, 18, BLACK);
-    DrawText("4. Find all 8 matching pairs before flips run out.", 180, 280, 18, BLACK);
-    DrawText("5. Complete Easy to unlock Medium, and Medium for Hard.", 180, 320, 18, BLACK);
+    drawCustomText("1. Click two face-down cards to reveal them.", 170, 160, 22, BLACK);
+    drawCustomText("2. If the numbers match, they remain revealed.", 170, 200, 22, BLACK);
+    drawCustomText("3. If they don't match, they flip back down.", 170, 240, 22, BLACK);
+    drawCustomText("4. Find all 8 matching pairs before flips run out.", 170, 280, 22, BLACK);
+    drawCustomText("5. Complete Easy to unlock Medium, and Medium for Hard.", 170, 320, 22, BLACK);
 
     Rectangle btnBack = { 320, 420, 160, 40 };
     DrawRectangleRec(btnBack, DARKGRAY);
-    DrawText("BACK", 375, 430, 20, WHITE);
+    drawCustomText("BACK", 372, 429, 22, WHITE);
 
     Vector2 mouse = GetMousePosition();
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mouse, btnBack)) {
